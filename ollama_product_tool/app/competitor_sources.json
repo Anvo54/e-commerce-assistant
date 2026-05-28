@@ -1,0 +1,20 @@
+[
+  {
+    "id": "competitor1",
+    "name": "Competitor 1",
+    "search_url_template": "https://www.<competitor1>.fi/search?q={query}",
+    "extractor": "next_data_search"
+  },
+  {
+    "id": "competitor2",
+    "name": "Competitor 2",
+    "search_url_template": "https://<competitor2>.fi/search/suggest.json?q={query}&resources%5Btype%5D=product&resources%5Blimit%5D=10",
+    "extractor": "shopify_suggest_json"
+  },
+  {
+    "id": "competitor3",
+    "name": "Competitor 3",
+    "search_url_template": "https://<competitor3>.fi/?s={query}&post_type=product",
+    "extractor": "woocommerce_search"
+  }
+]

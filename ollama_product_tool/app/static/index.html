@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WooCommerce Product Tool</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f3eb;
+        --panel: #fffaf2;
+        --panel-strong: #fff;
+        --text: #1f1a17;
+        --muted: #6d625a;
+        --accent: #b14d19;
+        --accent-dark: #843612;
+        --border: #e8d8c8;
+        --success: #1f7a4d;
+        --error: #9f2d2d;
+        --shadow: 0 18px 45px rgba(92, 56, 24, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(177, 77, 25, 0.16), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(114, 146, 98, 0.18), transparent 24%),
+          linear-gradient(180deg, #f8efe2 0%, var(--bg) 100%);
+      }
+
+      .shell {
+        width: min(1080px, calc(100% - 32px));
+        margin: 32px auto;
+        display: grid;
+        gap: 24px;
+      }
+
+      .hero,
+      .panel {
+        background: rgba(255, 250, 242, 0.88);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(232, 216, 200, 0.9);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        padding: 28px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(177, 77, 25, 0.1);
+        color: var(--accent-dark);
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 14px 0 12px;
+        font-size: clamp(2rem, 5vw, 3.8rem);
+        line-height: 0.95;
+        max-width: 10ch;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 58ch;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.25fr 0.9fr;
+        gap: 24px;
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .tab-button {
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--accent-dark);
+        box-shadow: none;
+        border: 1px solid var(--border);
+      }
+
+      .tab-button.active {
+        background: linear-gradient(135deg, var(--accent) 0%, #d2783f 100%);
+        color: #fffaf4;
+        box-shadow: 0 12px 24px rgba(177, 77, 25, 0.18);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: grid;
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      form {
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--panel-strong);
+        color: var(--text);
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .upload-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .image-preview {
+        display: none;
+        max-width: 100%;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 20px rgba(92, 56, 24, 0.08);
+      }
+
+      .image-preview.visible {
+        display: block;
+      }
+
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      .check input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent);
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 22px;
+        background: linear-gradient(135deg, var(--accent) 0%, #d2783f 100%);
+        color: #fffaf4;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 140ms ease, box-shadow 140ms ease;
+        box-shadow: 0 12px 24px rgba(177, 77, 25, 0.22);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        opacity: 0.72;
+        cursor: wait;
+        transform: none;
+      }
+
+      .status {
+        min-height: 24px;
+        margin: 4px 0 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .status.success {
+        color: var(--success);
+      }
+
+      .status.error {
+        color: var(--error);
+      }
+
+      .result {
+        display: grid;
+        gap: 16px;
+      }
+
+      .result-card {
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      .result-card h2,
+      .result-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+      }
+
+      .meta {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .meta strong {
+        display: block;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      pre {
+        margin: 0;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 0.86rem;
+        line-height: 1.5;
+      }
+
+      .preview {
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .pricing-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .tiny {
+        font-size: 0.86rem;
+      }
+
+      .pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(177, 77, 25, 0.08);
+        color: var(--accent-dark);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .watchlist-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .monitor-list,
+      .alert-list,
+      .group-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .monitor-item,
+      .alert-item,
+      .group-item {
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .monitor-item h4,
+      .alert-item h4,
+      .group-item h4 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+
+      .monitor-item p,
+      .alert-item p,
+      .group-item p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .data-table th,
+      .data-table td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .data-table th {
+        font-size: 0.76rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .data-table button {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+        box-shadow: none;
+      }
+
+      .secondary-button {
+        background: rgba(177, 77, 25, 0.08);
+        color: var(--accent-dark);
+        border: 1px solid var(--border);
+      }
+
+      .action-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .table-wrap {
+        overflow: auto;
+      }
+
+      .empty-state {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .grid,
+        .meta {
+          grid-template-columns: 1fr;
+        }
+
+        .shell {
+          width: min(100% - 20px, 1080px);
+          margin: 20px auto;
+        }
+
+        .hero,
+        .panel {
+          border-radius: 20px;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <span class="eyebrow">Gemma + WooCommerce</span>
+        <h1>Create a product from one form.</h1>
+        <p>
+          Fill in the core product details, let Gemma draft the copy if needed, and send the result straight to the WooCommerce API.
+        </p>
+        <div class="tabs" style="margin-top: 20px;">
+          <button class="tab-button active" type="button" data-tab="product-studio">Product studio</button>
+          <button class="tab-button" type="button" data-tab="competitor-desk">Competitor desk</button>
+        </div>
+      </section>
+
+      <section id="product-studio" class="layout tab-panel active">
+        <div class="panel">
+          <form id="product-form">
+            <div class="grid">
+              <div class="field full">
+                <label for="product_name">Product name</label>
+                <input id="product_name" name="product_name" required />
+              </div>
+
+              <div class="field full">
+                <label for="used_for">What is it used for?</label>
+                <textarea id="used_for" name="used_for" required></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="how_to_use">How to use it</label>
+                <textarea id="how_to_use" name="how_to_use" required></textarea>
+              </div>
+
+              <div class="field">
+                <label for="price">Final sales price</label>
+                <input id="price" name="price" type="number" min="0.01" step="0.01" placeholder="Enter manually or use calculator" />
+              </div>
+
+              <div class="field">
+                <label for="inventory_qty">Inventory qty</label>
+                <input id="inventory_qty" name="inventory_qty" type="number" min="0" step="1" required />
+              </div>
+
+              <div class="field">
+                <label for="purchase_price_vat0">Purchase price VAT 0</label>
+                <input id="purchase_price_vat0" name="purchase_price_vat0" type="number" min="0.01" step="0.01" placeholder="8.25" />
+              </div>
+
+              <div class="field">
+                <label for="margin_pct">Margin %</label>
+                <input id="margin_pct" name="margin_pct" type="number" min="0" step="0.01" placeholder="25" />
+              </div>
+
+              <div class="field">
+                <label for="vat_pct">VAT %</label>
+                <input id="vat_pct" name="vat_pct" type="number" min="0" step="0.01" value="25.5" />
+              </div>
+
+              <div class="field">
+                <label for="recommended_price">Calculated price</label>
+                <input id="recommended_price" name="recommended_price" type="text" readonly placeholder="Waiting for calculator input" />
+              </div>
+
+              <div class="field full">
+                <p id="pricing-calculator-note" class="pricing-note">
+                  Enter purchase price VAT 0 and margin %, and the tool calculates the VAT-inclusive sales price rounded to the nearest 0.05.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="sku">SKU</label>
+                <input id="sku" name="sku" />
+              </div>
+
+              <div class="field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                  <option value="draft">Draft</option>
+                  <option value="publish">Publish</option>
+                  <option value="pending">Pending</option>
+                  <option value="private">Private</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="categories">Categories</label>
+                <input id="categories" name="categories" placeholder="Desk Accessories, Home Office" />
+              </div>
+
+              <div class="field full">
+                <label for="tags">Tags</label>
+                <input id="tags" name="tags" placeholder="cable management, work setup" />
+              </div>
+
+              <div class="field full">
+                <label for="image">Product image</label>
+                <input id="image" name="image" type="file" accept="image/*" />
+                <p class="upload-note">Gemma can read the image for description details. If WordPress media credentials are provided, the same file is uploaded to the product.</p>
+                <img id="image-preview" class="image-preview" alt="Selected product preview" />
+              </div>
+
+              <div class="field full">
+                <label for="short_description">Short description override</label>
+                <textarea id="short_description" name="short_description" placeholder="Leave empty to let Gemma write this."></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="description">Full description override</label>
+                <textarea id="description" name="description" placeholder="Leave empty to let Gemma write this."></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="consumer_key">WooCommerce consumer key</label>
+                <input id="consumer_key" name="consumer_key" placeholder="Optional if already set in .env" />
+              </div>
+
+              <div class="field full">
+                <label for="consumer_secret">WooCommerce consumer secret</label>
+                <input id="consumer_secret" name="consumer_secret" type="password" placeholder="Optional if already set in .env" />
+              </div>
+
+              <div class="field full">
+                <label for="media_username">WordPress media username</label>
+                <input id="media_username" name="media_username" placeholder="Optional, needed for product image upload" />
+              </div>
+
+              <div class="field full">
+                <label for="media_app_password">WordPress media application password</label>
+                <input id="media_app_password" name="media_app_password" type="password" placeholder="Optional, needed for product image upload" />
+              </div>
+            </div>
+
+            <div class="checks">
+              <label class="check"><input id="use_ai_copy" name="use_ai_copy" type="checkbox" checked />Use Gemma for copy</label>
+              <label class="check"><input id="fallback_to_template" name="fallback_to_template" type="checkbox" />Fallback to template if Gemma fails</label>
+            </div>
+
+            <div>
+              <button id="submit-button" type="submit">Create product</button>
+              <p id="form-status" class="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="panel result">
+          <div class="result-card">
+            <h2>Response</h2>
+            <div class="meta">
+              <div>
+                <strong>Product ID</strong>
+                <span id="product-id">Not created yet</span>
+              </div>
+              <div>
+                <strong>Status</strong>
+                <span id="product-status">-</span>
+              </div>
+              <div>
+                <strong>AI Copy</strong>
+                <span id="ai-generated">-</span>
+              </div>
+              <div>
+                <strong>Generation</strong>
+                <span id="generation-mode">-</span>
+              </div>
+              <div>
+                <strong>Permalink</strong>
+                <span id="product-link">-</span>
+              </div>
+              <div>
+                <strong>Vision Used</strong>
+                <span id="vision-used">-</span>
+              </div>
+              <div>
+                <strong>Product Image</strong>
+                <span id="product-image-link">-</span>
+              </div>
+              <div>
+                <strong>Generation Note</strong>
+                <span id="generation-note">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Pricing summary</h3>
+            <div class="meta">
+              <div>
+                <strong>Purchase VAT 0</strong>
+                <span id="pricing-purchase-price">-</span>
+              </div>
+              <div>
+                <strong>Margin %</strong>
+                <span id="pricing-margin-pct">-</span>
+              </div>
+              <div>
+                <strong>Sales VAT 0</strong>
+                <span id="pricing-sale-vat0">-</span>
+              </div>
+              <div>
+                <strong>Sales inc VAT</strong>
+                <span id="pricing-sale-vat">-</span>
+              </div>
+              <div>
+                <strong>Rounded final price</strong>
+                <span id="pricing-recommended-price">-</span>
+              </div>
+              <div>
+                <strong>Rounding step</strong>
+                <span id="pricing-rounding-step">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Short description preview</h3>
+            <div id="short-preview" class="preview">No result yet.</div>
+          </div>
+
+          <div class="result-card">
+            <h3>Full description preview</h3>
+            <div id="description-preview" class="preview">No result yet.</div>
+          </div>
+
+          <div class="result-card">
+            <h3>Raw response</h3>
+            <pre id="raw-response">Submit the form to see the API response.</pre>
+          </div>
+        </aside>
+      </section>
+
+      <section id="competitor-desk" class="layout tab-panel">
+        <div class="panel stack">
+          <div class="result-card">
+            <h2>Competitor desk</h2>
+            <p class="hint">
+              For a large catalog, do not scan everything all the time. Use this like a store-owner watchtower: keep hero SKUs, campaign products, and margin-sensitive items in a short watchlist, then review alerts and variant groups first.
+            </p>
+          </div>
+
+          <div class="result-card">
+            <h3>Quick check</h3>
+            <form id="competitor-form">
+              <div class="grid">
+                <div class="field full">
+                  <label for="competitor_query">Product query</label>
+                  <input id="competitor_query" name="query" placeholder="Rapala Countdown 7 cm" required />
+                </div>
+
+                <div class="field">
+                  <label for="competitor_own_price">Your price</label>
+                  <input id="competitor_own_price" name="own_price" type="number" min="0.01" step="0.01" placeholder="14.90" />
+                </div>
+
+                <div class="field">
+                  <label for="competitor_threshold">Massive drop threshold %</label>
+                  <input id="competitor_threshold" name="massive_drop_threshold_pct" type="number" min="1" max="95" step="1" value="20" />
+                </div>
+
+                <div class="field full">
+                  <label for="competitor_sources">Sources</label>
+                  <input id="competitor_sources" name="competitor_sources" placeholder="Leave empty for all, or use: competitors of your choice" />
+                </div>
+              </div>
+
+              <div>
+                <button id="competitor-submit-button" type="submit">Run competitor check</button>
+                <p id="competitor-status" class="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="result-card">
+            <h3>Watchlist monitor</h3>
+            <p class="hint tiny">Use one line per product as <strong>query | own price</strong>. Example: <strong>Rapala Countdown 7 cm | 14.90</strong></p>
+            <form id="watchlist-form" class="watchlist-grid">
+              <div class="field full">
+                <label for="watchlist_input">Priority watchlist</label>
+                <textarea id="watchlist_input" name="watchlist_input" placeholder="Rapala Countdown 7 cm | 14.90&#10;Rapala Countdown Elite 7,5 cm | 16.90"></textarea>
+              </div>
+              <div>
+                <button id="watchlist-submit-button" type="submit">Run watchlist</button>
+                <p id="watchlist-status" class="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="result-card">
+            <h3>Store product picker</h3>
+            <p class="hint tiny">Search your WooCommerce catalog, then push a product into quick check or the watchlist with one click.</p>
+            <form id="product-picker-form">
+              <div class="grid">
+                <div class="field full">
+                  <label for="product_picker_search">Find store products</label>
+                  <input id="product_picker_search" name="product_picker_search" placeholder="Search by product name or SKU" />
+                </div>
+              </div>
+              <div>
+                <button id="product-picker-submit-button" type="submit">Search store products</button>
+                <p id="product-picker-status" class="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <aside class="panel result">
+          <div class="result-card">
+            <h2>Owner summary</h2>
+            <div class="meta">
+              <div>
+                <strong>Query</strong>
+                <span id="competitor-query-summary">No check yet</span>
+              </div>
+              <div>
+                <strong>Results</strong>
+                <span id="competitor-result-count">-</span>
+              </div>
+              <div>
+                <strong>Variant groups</strong>
+                <span id="competitor-group-count">-</span>
+              </div>
+              <div>
+                <strong>Alerts</strong>
+                <span id="competitor-alert-count">-</span>
+              </div>
+              <div>
+                <strong>Lowest seen</strong>
+                <span id="competitor-lowest-price">-</span>
+              </div>
+              <div>
+                <strong>Median</strong>
+                <span id="competitor-median-price">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Action signals</h3>
+            <div id="competitor-alerts" class="alert-list">
+              <p class="empty-state">Run a check to surface actionable signals.</p>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Variant groups</h3>
+            <div id="competitor-groups" class="group-list">
+              <p class="empty-state">Variant groups will appear here.</p>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Watchlist digest</h3>
+            <div id="watchlist-results" class="monitor-list">
+              <p class="empty-state">Run the watchlist to see the products that need your attention first.</p>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Store catalog results</h3>
+            <div id="product-picker-results" class="table-wrap">
+              <p class="empty-state">Search your store catalog to populate quick checks or the watchlist.</p>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3>Raw competitor response</h3>
+            <pre id="competitor-raw-response">Run a competitor check to see the API response.</pre>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("product-form");
+      const competitorForm = document.getElementById("competitor-form");
+      const watchlistForm = document.getElementById("watchlist-form");
+      const statusEl = document.getElementById("form-status");
+      const submitButton = document.getElementById("submit-button");
+      const competitorStatusEl = document.getElementById("competitor-status");
+      const competitorSubmitButton = document.getElementById("competitor-submit-button");
+      const watchlistStatusEl = document.getElementById("watchlist-status");
+      const watchlistSubmitButton = document.getElementById("watchlist-submit-button");
+      const productPickerForm = document.getElementById("product-picker-form");
+      const productPickerStatusEl = document.getElementById("product-picker-status");
+      const productPickerSubmitButton = document.getElementById("product-picker-submit-button");
+      const statusField = form.elements.namedItem("status");
+      const imageField = document.getElementById("image");
+      const imagePreview = document.getElementById("image-preview");
+      const watchlistStorageKey = "competitor-watchlist";
+      const priceField = document.getElementById("price");
+      const purchasePriceField = document.getElementById("purchase_price_vat0");
+      const marginPctField = document.getElementById("margin_pct");
+      const vatPctField = document.getElementById("vat_pct");
+      const recommendedPriceField = document.getElementById("recommended_price");
+      const pricingCalculatorNote = document.getElementById("pricing-calculator-note");
+      let pricingCalculationTimer = null;
+      let latestPricingRequestId = 0;
+
+      const toList = (value) =>
+        value
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+
+      const setStatus = (element, message, type = "") => {
+        element.textContent = message;
+        element.className = `status ${type}`.trim();
+      };
+
+      const formatMoney = (value) => (value ? `${value} EUR` : "-");
+
+      const formatPercent = (value) => (value || value === 0 ? `${value} %` : "-");
+
+      const clearChildren = (element) => {
+        while (element.firstChild) {
+          element.removeChild(element.firstChild);
+        }
+      };
+
+      const createTag = (label) => {
+        const tag = document.createElement("span");
+        tag.className = "pill";
+        tag.textContent = label;
+        return tag;
+      };
+
+      const setTab = (tabId) => {
+        document.querySelectorAll(".tab-button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === tabId);
+        });
+      };
+
+      const parseResponseBody = async (response) => {
+        const rawText = await response.text();
+        if (!rawText) {
+          return { data: null, rawText: "" };
+        }
+
+        try {
+          return { data: JSON.parse(rawText), rawText };
+        } catch {
+          return { data: null, rawText };
+        }
+      };
+
+      const updatePricingSummary = (pricing) => {
+        document.getElementById("pricing-purchase-price").textContent = pricing ? formatMoney(pricing.purchase_price_vat0) : "-";
+        document.getElementById("pricing-margin-pct").textContent = pricing ? formatPercent(pricing.margin_pct) : "-";
+        document.getElementById("pricing-sale-vat0").textContent = pricing ? formatMoney(pricing.sale_price_vat0) : "-";
+        document.getElementById("pricing-sale-vat").textContent = pricing ? formatMoney(pricing.sale_price_vat) : "-";
+        document.getElementById("pricing-recommended-price").textContent = pricing ? formatMoney(pricing.recommended_price) : "-";
+        document.getElementById("pricing-rounding-step").textContent = pricing ? formatMoney(pricing.rounding_step) : "-";
+      };
+
+      const updateResult = (data) => {
+        document.getElementById("product-id").textContent = data.product_id ?? "-";
+        document.getElementById("product-status").textContent = data.status ?? "-";
+        document.getElementById("ai-generated").textContent = data.ai_generated ? "Yes" : "No";
+        document.getElementById("vision-used").textContent = data.vision_used ? "Yes" : "No";
+
+        const generationMode = document.getElementById("generation-mode");
+        if (data.ai_generated) {
+          generationMode.textContent = data.vision_used ? "Gemma vision" : "Gemma text";
+        } else if (data.fallback_used) {
+          generationMode.textContent = "Template fallback";
+        } else {
+          generationMode.textContent = "Manual/template";
+        }
+        document.getElementById("generation-note").textContent = data.generation_error || "-";
+
+        const linkContainer = document.getElementById("product-link");
+        if (data.product_permalink) {
+          linkContainer.innerHTML = `<a href="${data.product_permalink}" target="_blank" rel="noreferrer">Open product</a>`;
+        } else {
+          linkContainer.textContent = "-";
+        }
+
+        const productImageContainer = document.getElementById("product-image-link");
+        if (data.product_image_url) {
+          productImageContainer.innerHTML = `<a href="${data.product_image_url}" target="_blank" rel="noreferrer">Open image</a>`;
+        } else {
+          productImageContainer.textContent = "-";
+        }
+
+        document.getElementById("short-preview").innerHTML = data.short_description || "No short description returned.";
+        document.getElementById("description-preview").innerHTML = data.description || "No description returned.";
+        updatePricingSummary(data.pricing || null);
+        document.getElementById("raw-response").textContent = JSON.stringify(data, null, 2);
+      };
+
+      const resetPricingCalculatorPreview = (message) => {
+        recommendedPriceField.value = "";
+        pricingCalculatorNote.textContent = message;
+      };
+
+      const calculateRecommendedPrice = async () => {
+        const purchasePrice = purchasePriceField.value.trim();
+        const marginPct = marginPctField.value.trim();
+        const vatPct = vatPctField.value.trim() || "25.5";
+
+        if (!purchasePrice && !marginPct) {
+          resetPricingCalculatorPreview(
+            "Enter purchase price VAT 0 and margin %, and the tool calculates the VAT-inclusive sales price rounded to the nearest 0.05."
+          );
+          updatePricingSummary(null);
+          return;
+        }
+
+        if (!purchasePrice || !marginPct) {
+          resetPricingCalculatorPreview("Calculator needs both purchase price VAT 0 and margin %.");
+          updatePricingSummary(null);
+          return;
+        }
+
+        const requestId = ++latestPricingRequestId;
+
+        try {
+          const response = await fetch("/tools/calculate-price", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              purchase_price_vat0: Number(purchasePrice),
+              margin_pct: Number(marginPct),
+              vat_pct: Number(vatPct),
+            }),
+          });
+
+          const { data, rawText } = await parseResponseBody(response);
+          if (requestId !== latestPricingRequestId) {
+            return;
+          }
+
+          if (!response.ok) {
+            const message = data
+              ? typeof data.detail === "string"
+                ? data.detail
+                : JSON.stringify(data.detail ?? data, null, 2)
+              : rawText || `Request failed with status ${response.status}`;
+            throw new Error(message);
+          }
+
+          if (!data) {
+            throw new Error("The server returned a successful pricing response without valid JSON.");
+          }
+
+          recommendedPriceField.value = data.recommended_price;
+          priceField.value = data.recommended_price;
+          pricingCalculatorNote.textContent = `Calculated from VAT 0 purchase price, margin, and VAT. Rounded to ${data.rounding_step} EUR steps.`;
+          updatePricingSummary(data);
+        } catch (error) {
+          resetPricingCalculatorPreview(`Calculator failed: ${error.message}`);
+          updatePricingSummary(null);
+        }
+      };
+
+      const schedulePricingCalculation = () => {
+        window.clearTimeout(pricingCalculationTimer);
+        pricingCalculationTimer = window.setTimeout(calculateRecommendedPrice, 250);
+      };
+
+      const renderAlerts = (alerts) => {
+        const container = document.getElementById("competitor-alerts");
+        clearChildren(container);
+
+        if (!alerts || alerts.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No urgent pricing signals right now for this check.";
+          container.appendChild(empty);
+          return;
+        }
+
+        alerts.forEach((alert) => {
+          const item = document.createElement("article");
+          item.className = "alert-item";
+          const title = document.createElement("h4");
+          title.textContent = alert.product_name;
+          const body = document.createElement("p");
+          body.textContent = alert.message;
+          const pills = document.createElement("div");
+          pills.className = "pill-list";
+          pills.appendChild(createTag(alert.source_name));
+          if (alert.size_cm) pills.appendChild(createTag(`${alert.size_cm} cm`));
+          pills.appendChild(createTag(`Seen ${alert.price} EUR`));
+          if (alert.reference_price) pills.appendChild(createTag(`Ref ${alert.reference_price} EUR`));
+          item.append(title, body, pills);
+          container.appendChild(item);
+        });
+      };
+
+      const renderVariantGroups = (groups) => {
+        const container = document.getElementById("competitor-groups");
+        clearChildren(container);
+
+        if (!groups || groups.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "Variant groups will appear here.";
+          container.appendChild(empty);
+          return;
+        }
+
+        groups.forEach((group) => {
+          const item = document.createElement("article");
+          item.className = "group-item";
+          const title = document.createElement("h4");
+          const titleBits = [group.product_family || group.variant_key || "Variant"];
+          if (group.size_cm) {
+            titleBits.push(`${group.size_cm} cm`);
+          }
+          title.textContent = titleBits.join(" ");
+
+          const pills = document.createElement("div");
+          pills.className = "pill-list";
+          pills.appendChild(createTag(`${group.result_count} results`));
+          pills.appendChild(createTag(`Low ${formatMoney(group.lowest_price)}`));
+          pills.appendChild(createTag(`Median ${formatMoney(group.median_price)}`));
+
+          const wrap = document.createElement("div");
+          wrap.className = "table-wrap";
+          const table = document.createElement("table");
+          table.className = "data-table";
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Product</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+          const tbody = table.querySelector("tbody");
+          group.results.forEach((result) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+              <td>${result.source_name}</td>
+              <td>${result.product_url ? `<a href="${result.product_url}" target="_blank" rel="noreferrer">${result.product_name}</a>` : result.product_name}</td>
+              <td>${result.price} EUR</td>
+            `;
+            tbody.appendChild(row);
+          });
+          wrap.appendChild(table);
+          item.append(title, pills, wrap);
+          container.appendChild(item);
+        });
+      };
+
+      const updateCompetitorResult = (data) => {
+        document.getElementById("competitor-query-summary").textContent = data.query || "-";
+        document.getElementById("competitor-result-count").textContent = data.result_count ?? "-";
+        document.getElementById("competitor-group-count").textContent = data.variant_groups?.length ?? 0;
+        document.getElementById("competitor-alert-count").textContent = data.alerts?.length ?? 0;
+        document.getElementById("competitor-lowest-price").textContent = formatMoney(data.lowest_price);
+        document.getElementById("competitor-median-price").textContent = formatMoney(data.median_price);
+        renderAlerts(data.alerts || []);
+        renderVariantGroups(data.variant_groups || []);
+        document.getElementById("competitor-raw-response").textContent = JSON.stringify(data, null, 2);
+      };
+
+      const parseWatchlist = (value) =>
+        value
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const [queryPart, ownPricePart] = line.split("|").map((piece) => piece.trim());
+            return {
+              query: queryPart,
+              own_price: ownPricePart || "",
+            };
+          })
+          .filter((entry) => entry.query);
+
+      const appendWatchlistEntry = (query, ownPrice) => {
+        const watchlistInput = document.getElementById("watchlist_input");
+        const currentEntries = parseWatchlist(watchlistInput.value);
+        const alreadyExists = currentEntries.some((entry) => entry.query.casefold() === query.casefold());
+        if (alreadyExists) {
+          return false;
+        }
+
+        const line = ownPrice ? `${query} | ${ownPrice}` : query;
+        watchlistInput.value = watchlistInput.value.trim()
+          ? `${watchlistInput.value.trim()}\n${line}`
+          : line;
+        window.localStorage.setItem(watchlistStorageKey, watchlistInput.value);
+        return true;
+      };
+
+      const fillQuickCheck = (query, ownPrice) => {
+        competitorForm.query.value = query;
+        competitorForm.own_price.value = ownPrice || "";
+        setTab("competitor-desk");
+      };
+
+      const renderProductPickerResults = (items) => {
+        const container = document.getElementById("product-picker-results");
+        clearChildren(container);
+
+        if (!items || items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No matching store products found.";
+          container.appendChild(empty);
+          return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "data-table";
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Status</th>
+              <th>Price</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+        const tbody = table.querySelector("tbody");
+
+        items.forEach((item) => {
+          const row = document.createElement("tr");
+          const nameCell = document.createElement("td");
+          nameCell.innerHTML = item.permalink
+            ? `<a href="${item.permalink}" target="_blank" rel="noreferrer">${item.name}</a><br /><span class="tiny">${item.sku || "No SKU"}</span>`
+            : `${item.name}`;
+
+          const statusCell = document.createElement("td");
+          statusCell.textContent = item.status || "-";
+
+          const priceCell = document.createElement("td");
+          priceCell.textContent = formatMoney(item.price);
+
+          const actionsCell = document.createElement("td");
+          const actionRow = document.createElement("div");
+          actionRow.className = "action-row";
+
+          const quickButton = document.createElement("button");
+          quickButton.type = "button";
+          quickButton.className = "secondary-button";
+          quickButton.textContent = "Quick check";
+          quickButton.addEventListener("click", () => {
+            fillQuickCheck(item.name, item.price || "");
+            setStatus(productPickerStatusEl, `Loaded ${item.name} into quick check.`, "success");
+          });
+
+          const watchButton = document.createElement("button");
+          watchButton.type = "button";
+          watchButton.className = "secondary-button";
+          watchButton.textContent = "Add to watchlist";
+          watchButton.addEventListener("click", () => {
+            const added = appendWatchlistEntry(item.name, item.price || "");
+            setStatus(
+              productPickerStatusEl,
+              added ? `${item.name} added to the watchlist.` : `${item.name} is already on the watchlist.`,
+              added ? "success" : "error"
+            );
+          });
+
+          actionRow.append(quickButton, watchButton);
+          actionsCell.appendChild(actionRow);
+
+          row.append(nameCell, statusCell, priceCell, actionsCell);
+          tbody.appendChild(row);
+        });
+
+        container.appendChild(table);
+      };
+
+      const renderWatchlistResults = (entries) => {
+        const container = document.getElementById("watchlist-results");
+        clearChildren(container);
+
+        if (!entries.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "Run the watchlist to see the products that need your attention first.";
+          container.appendChild(empty);
+          return;
+        }
+
+        entries.forEach((entry) => {
+          const item = document.createElement("article");
+          item.className = "monitor-item";
+          const title = document.createElement("h4");
+          title.textContent = entry.query;
+          const body = document.createElement("p");
+          if (entry.error) {
+            body.textContent = `Check failed: ${entry.error}`;
+          } else if (entry.alerts?.length) {
+            body.textContent = `${entry.alerts.length} actionable signal(s). Lowest seen ${formatMoney(entry.lowest_price)} across ${entry.result_count} results.`;
+          } else {
+            body.textContent = `No urgent alerts. Lowest seen ${formatMoney(entry.lowest_price)} across ${entry.result_count} results and ${entry.variant_groups?.length || 0} variant group(s).`;
+          }
+          const pills = document.createElement("div");
+          pills.className = "pill-list";
+          if (entry.own_price) pills.appendChild(createTag(`Own ${entry.own_price} EUR`));
+          if (entry.alerts?.length) pills.appendChild(createTag(`${entry.alerts.length} alerts`));
+          if (entry.variant_groups?.length) pills.appendChild(createTag(`${entry.variant_groups.length} groups`));
+          if (entry.primary_group) pills.appendChild(createTag(entry.primary_group));
+          item.append(title, body, pills);
+          container.appendChild(item);
+        });
+      };
+
+      const runCompetitorCheck = async ({ query, ownPrice, threshold, sources }) => {
+        const payload = {
+          query,
+          massive_drop_threshold_pct: Number(threshold || 20),
+        };
+
+        if (ownPrice) {
+          payload.own_price = Number(ownPrice);
+        }
+
+        const sourceIds = toList(sources || "");
+        if (sourceIds.length) {
+          payload.competitor_source_ids = sourceIds;
+        }
+
+        const response = await fetch("/tools/check-competitor-prices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const { data, rawText } = await parseResponseBody(response);
+        if (!response.ok) {
+          const message = data
+            ? typeof data.detail === "string"
+              ? data.detail
+              : JSON.stringify(data.detail ?? data, null, 2)
+            : rawText || `Request failed with status ${response.status}`;
+          throw new Error(message);
+        }
+
+        if (!data) {
+          throw new Error("The server returned a successful response without valid JSON.");
+        }
+
+        return data;
+      };
+
+      const searchStoreProducts = async (search) => {
+        const params = new URLSearchParams({ page: "1", per_page: "12" });
+        if (search) {
+          params.set("search", search);
+        }
+
+        const response = await fetch(`/tools/store-products?${params.toString()}`);
+        const { data, rawText } = await parseResponseBody(response);
+        if (!response.ok) {
+          const message = data
+            ? typeof data.detail === "string"
+              ? data.detail
+              : JSON.stringify(data.detail ?? data, null, 2)
+            : rawText || `Request failed with status ${response.status}`;
+          throw new Error(message);
+        }
+
+        if (!data) {
+          throw new Error("The server returned a successful product search response without valid JSON.");
+        }
+
+        return data;
+      };
+
+      document.querySelectorAll(".tab-button").forEach((button) => {
+        button.addEventListener("click", () => setTab(button.dataset.tab));
+      });
+
+      const savedWatchlist = window.localStorage.getItem(watchlistStorageKey);
+      if (savedWatchlist) {
+        document.getElementById("watchlist_input").value = savedWatchlist;
+      }
+
+      imageField.addEventListener("change", () => {
+        const [file] = imageField.files;
+        if (!file) {
+          imagePreview.classList.remove("visible");
+          imagePreview.removeAttribute("src");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          imagePreview.src = reader.result;
+          imagePreview.classList.add("visible");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      [purchasePriceField, marginPctField, vatPctField].forEach((field) => {
+        field.addEventListener("input", schedulePricingCalculation);
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        setStatus(statusEl, "Creating product...");
+
+        const payload = new FormData();
+        payload.append("product_name", form.product_name.value.trim());
+        payload.append("used_for", form.used_for.value.trim());
+        payload.append("how_to_use", form.how_to_use.value.trim());
+        if (form.price.value.trim()) {
+          payload.append("price", form.price.value.trim());
+        }
+        if (form.purchase_price_vat0.value.trim()) {
+          payload.append("purchase_price_vat0", form.purchase_price_vat0.value.trim());
+        }
+        if (form.margin_pct.value.trim()) {
+          payload.append("margin_pct", form.margin_pct.value.trim());
+        }
+        if (form.vat_pct.value.trim()) {
+          payload.append("vat_pct", form.vat_pct.value.trim());
+        }
+        payload.append("inventory_qty", form.inventory_qty.value);
+        payload.append("sku", form.sku.value.trim());
+        payload.append("categories", form.categories.value.trim());
+        payload.append("tags", form.tags.value.trim());
+        payload.append("short_description", form.short_description.value.trim());
+        payload.append("description", form.description.value.trim());
+        payload.append("status", statusField ? statusField.value : "draft");
+        payload.append("use_ai_copy", String(form.use_ai_copy.checked));
+        payload.append("fallback_to_template", String(form.fallback_to_template.checked));
+
+        if (form.consumer_key.value.trim()) {
+          payload.append("consumer_key", form.consumer_key.value.trim());
+        }
+        if (form.consumer_secret.value.trim()) {
+          payload.append("consumer_secret", form.consumer_secret.value.trim());
+        }
+        if (form.media_username.value.trim()) {
+          payload.append("media_username", form.media_username.value.trim());
+        }
+        if (form.media_app_password.value.trim()) {
+          payload.append("media_app_password", form.media_app_password.value.trim());
+        }
+        if (imageField.files.length > 0) {
+          payload.append("image", imageField.files[0]);
+        }
+
+        try {
+          const response = await fetch("/tools/create-product-form", {
+            method: "POST",
+            body: payload,
+          });
+
+          const { data, rawText } = await parseResponseBody(response);
+          if (!response.ok) {
+            const message = data
+              ? typeof data.detail === "string"
+                ? data.detail
+                : JSON.stringify(data.detail ?? data, null, 2)
+              : rawText || `Request failed with status ${response.status}`;
+            throw new Error(message);
+          }
+
+          if (!data) {
+            throw new Error("The server returned a successful response without valid JSON.");
+          }
+
+          updateResult(data);
+          if (data.fallback_used) {
+            setStatus(statusEl, `Product created with template fallback. Gemma failed: ${data.generation_error || "unknown error"}`, "error");
+          } else {
+            setStatus(statusEl, "Product created successfully.", "success");
+          }
+        } catch (error) {
+          document.getElementById("raw-response").textContent = error.message;
+          setStatus(statusEl, `Request failed: ${error.message}`, "error");
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      competitorForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        competitorSubmitButton.disabled = true;
+        setStatus(competitorStatusEl, "Checking competitors...");
+
+        try {
+          const data = await runCompetitorCheck({
+            query: competitorForm.query.value.trim(),
+            ownPrice: competitorForm.own_price.value.trim(),
+            threshold: competitorForm.massive_drop_threshold_pct.value,
+            sources: competitorForm.competitor_sources.value.trim(),
+          });
+          updateCompetitorResult(data);
+          setStatus(competitorStatusEl, "Competitor check completed.", "success");
+          setTab("competitor-desk");
+        } catch (error) {
+          document.getElementById("competitor-raw-response").textContent = error.message;
+          setStatus(competitorStatusEl, `Check failed: ${error.message}`, "error");
+        } finally {
+          competitorSubmitButton.disabled = false;
+        }
+      });
+
+      watchlistForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        watchlistSubmitButton.disabled = true;
+        const rawWatchlist = document.getElementById("watchlist_input").value;
+        window.localStorage.setItem(watchlistStorageKey, rawWatchlist);
+
+        const entries = parseWatchlist(rawWatchlist);
+        if (!entries.length) {
+          renderWatchlistResults([]);
+          setStatus(watchlistStatusEl, "Add at least one watchlist line first.", "error");
+          watchlistSubmitButton.disabled = false;
+          return;
+        }
+
+        setStatus(watchlistStatusEl, `Running watchlist for ${entries.length} product(s)...`);
+        const results = [];
+
+        try {
+          for (const entry of entries) {
+            try {
+              const data = await runCompetitorCheck({
+                query: entry.query,
+                ownPrice: entry.own_price,
+                threshold: 20,
+                sources: "",
+              });
+
+              const primaryGroup = data.variant_groups?.find((group) => group.size_cm) || data.variant_groups?.[0];
+              results.push({
+                query: entry.query,
+                own_price: entry.own_price,
+                result_count: data.result_count,
+                lowest_price: data.lowest_price,
+                variant_groups: data.variant_groups,
+                alerts: data.alerts,
+                primary_group: primaryGroup
+                  ? `${primaryGroup.product_family || primaryGroup.variant_key}${primaryGroup.size_cm ? ` ${primaryGroup.size_cm} cm` : ""}`
+                  : "",
+              });
+            } catch (error) {
+              results.push({
+                query: entry.query,
+                own_price: entry.own_price,
+                error: error.message,
+              });
+            }
+          }
+
+          results.sort((left, right) => (right.alerts?.length || 0) - (left.alerts?.length || 0));
+          renderWatchlistResults(results);
+          setStatus(watchlistStatusEl, "Watchlist run completed.", "success");
+          setTab("competitor-desk");
+        } finally {
+          watchlistSubmitButton.disabled = false;
+        }
+      });
+
+      productPickerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        productPickerSubmitButton.disabled = true;
+        setStatus(productPickerStatusEl, "Searching store products...");
+
+        try {
+          const data = await searchStoreProducts(productPickerForm.product_picker_search.value.trim());
+          renderProductPickerResults(data.items || []);
+          setStatus(productPickerStatusEl, `Loaded ${data.items?.length || 0} store product(s).`, "success");
+          setTab("competitor-desk");
+        } catch (error) {
+          renderProductPickerResults([]);
+          setStatus(productPickerStatusEl, `Search failed: ${error.message}`, "error");
+        } finally {
+          productPickerSubmitButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
